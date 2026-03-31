@@ -1,0 +1,1046 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Family SUV Comparison Grid</title>
+  <style>
+    :root {
+      --bg: #eef3f9;
+      --panel: #ffffff;
+      --panel-2: #f7f9fc;
+      --header: #dce7f5;
+      --header-2: #edf3fb;
+      --text: #1a2436;
+      --muted: #627289;
+      --line: #d5deea;
+      --line-strong: #bac8dc;
+      --accent: #2457a7;
+      --accent-soft: #eaf2ff;
+      --good: #1b7a5a;
+      --warn: #9a641a;
+      --bad: #a33e3e;
+      --shadow: 0 18px 45px rgba(25, 42, 72, 0.10);
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      font-family: "Segoe UI", "Helvetica Neue", Arial, sans-serif;
+      background: linear-gradient(180deg, #f6f9fd 0%, #eef3f9 100%);
+      color: var(--text);
+      line-height: 1.4;
+    }
+
+    .shell {
+      padding: 22px;
+    }
+
+    .hero,
+    .controls,
+    .table-shell {
+      background: var(--panel);
+      border: 1px solid var(--line);
+      border-radius: 18px;
+      box-shadow: var(--shadow);
+    }
+
+    .hero {
+      padding: 24px;
+      margin-bottom: 16px;
+      background:
+        linear-gradient(135deg, rgba(36, 87, 167, 0.07), rgba(27, 122, 90, 0.04)),
+        var(--panel);
+    }
+
+    h1 {
+      margin: 0 0 8px;
+      font-size: clamp(1.8rem, 2.7vw, 2.7rem);
+      line-height: 1.08;
+      letter-spacing: -0.02em;
+    }
+
+    .sub {
+      margin: 0;
+      max-width: 1100px;
+      color: var(--muted);
+    }
+
+    .chips {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-top: 16px;
+    }
+
+    .chip {
+      border: 1px solid var(--line);
+      background: var(--accent-soft);
+      color: var(--muted);
+      padding: 7px 10px;
+      border-radius: 999px;
+      font-size: 0.83rem;
+      white-space: nowrap;
+    }
+
+    .controls {
+      padding: 14px 16px;
+      margin-bottom: 16px;
+      display: flex;
+      gap: 12px;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .controls-left {
+      display: flex;
+      gap: 10px;
+      flex-wrap: wrap;
+      align-items: center;
+    }
+
+    .controls-right {
+      color: var(--muted);
+      font-size: 0.9rem;
+    }
+
+    .order-panel {
+      margin-bottom: 16px;
+      padding: 14px 16px;
+      background: var(--panel);
+      border: 1px solid var(--line);
+      border-radius: 18px;
+      box-shadow: var(--shadow);
+    }
+
+    .order-title {
+      font-weight: 700;
+      margin-bottom: 10px;
+    }
+
+    .order-sub {
+      color: var(--muted);
+      font-size: 0.9rem;
+      margin-bottom: 14px;
+    }
+
+    .order-list {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+    }
+
+    .order-card {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 10px 14px;
+      border: 1px solid var(--line);
+      border-radius: 12px;
+      background: var(--panel-2);
+      cursor: grab;
+      user-select: none;
+      transition: background 0.15s ease, border-color 0.15s ease, transform 0.15s ease, box-shadow 0.15s ease;
+    }
+
+    .order-card:hover {
+      background: #eef4fc;
+      border-color: #aebfda;
+    }
+
+    .order-card:active {
+      cursor: grabbing;
+    }
+
+    .order-card.dragging {
+      opacity: 0.55;
+      transform: scale(0.98);
+      box-shadow: 0 10px 24px rgba(25, 42, 72, 0.14);
+    }
+
+    .order-card.over {
+      border-color: var(--accent);
+      background: #e9f1ff;
+    }
+
+    .order-index {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 26px;
+      height: 26px;
+      border-radius: 999px;
+      background: #dbe7fb;
+      color: #2f4f85;
+      font-size: 0.78rem;
+      font-weight: 700;
+      flex: 0 0 auto;
+    }
+
+    .order-name {
+      font-weight: 600;
+      min-width: 120px;
+    }
+
+    .order-hint {
+      color: var(--muted);
+      font-size: 0.8rem;
+    }
+
+    input,
+    button {
+      font: inherit;
+    }
+
+    input {
+      min-width: 260px;
+      padding: 10px 12px;
+      border-radius: 10px;
+      border: 1px solid var(--line-strong);
+      background: #fff;
+      color: var(--text);
+    }
+
+    button {
+      padding: 10px 12px;
+      border-radius: 10px;
+      border: 1px solid var(--line-strong);
+      background: var(--panel-2);
+      color: var(--text);
+      cursor: pointer;
+    }
+
+    button:hover {
+      background: #ebf1f9;
+    }
+
+    .table-shell {
+      overflow: hidden;
+    }
+
+    .table-wrap {
+      overflow: auto;
+      max-height: calc(100vh - 225px);
+    }
+
+    table {
+      width: 100%;
+      min-width: 1380px;
+      border-collapse: separate;
+      border-spacing: 0;
+      table-layout: fixed;
+    }
+
+    thead th {
+      position: sticky;
+      top: 0;
+      z-index: 5;
+      background: var(--header);
+      border-bottom: 1px solid var(--line-strong);
+      padding: 12px;
+      text-align: left;
+      vertical-align: top;
+    }
+
+    th,
+    td {
+      border-right: 1px solid var(--line);
+      border-bottom: 1px solid var(--line);
+      padding: 11px 12px;
+      vertical-align: top;
+      background: #fff;
+      font-size: 0.92rem;
+    }
+
+    tbody tr:nth-child(even) td,
+    tbody tr:nth-child(even) th {
+      background: #fbfcff;
+    }
+
+    tbody tr:hover td,
+    tbody tr:hover th {
+      background: #f4f8ff;
+    }
+
+    .section-row th,
+    .section-row td {
+      background: #e8eff9;
+      border-bottom: 1px solid var(--line-strong);
+    }
+
+    .section-cell {
+      position: sticky;
+      left: 0;
+      z-index: 4;
+      background: #e8eff9;
+      font-weight: 700;
+      color: #2c4369;
+      letter-spacing: 0.01em;
+    }
+
+    .section-fill {
+      background: #e8eff9;
+    }
+
+    th:last-child,
+    td:last-child {
+      border-right: none;
+    }
+
+    .sticky-spec {
+      position: sticky;
+      left: 0;
+      z-index: 4;
+      width: 250px;
+      min-width: 250px;
+      max-width: 250px;
+      background: var(--header-2);
+      box-shadow: 1px 0 0 var(--line);
+      text-align: left;
+    }
+
+    thead .sticky-spec {
+      z-index: 6;
+      background: var(--header);
+    }
+
+    .model-head {
+      font-weight: 700;
+      font-size: 1rem;
+      margin-bottom: 3px;
+    }
+
+    .model-sub {
+      color: var(--muted);
+      font-size: 0.83rem;
+      margin-bottom: 6px;
+    }
+
+    .tag {
+      display: inline-block;
+      padding: 4px 8px;
+      border-radius: 999px;
+      border: 1px solid var(--line);
+      background: #f6f9fe;
+      color: #4b5d79;
+      font-size: 0.76rem;
+    }
+
+    .spec-label {
+      font-weight: 700;
+      font-size: 0.88rem;
+      color: var(--text);
+      margin-bottom: 4px;
+    }
+
+    .spec-group {
+      color: var(--muted);
+      font-size: 0.76rem;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+    }
+
+    .metric {
+      font-weight: 700;
+      display: block;
+      margin-bottom: 3px;
+      font-size: 0.9rem;
+    }
+
+    .delta {
+      color: var(--muted);
+      font-size: 0.76rem;
+    }
+
+    .delta.good {
+      color: var(--good);
+      font-weight: 600;
+    }
+
+    .delta.warn {
+      color: var(--bad);
+      font-weight: 600;
+    }
+
+    .score {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      min-width: 38px;
+      padding: 4px 8px;
+      border-radius: 999px;
+      font-weight: 700;
+      font-size: 0.78rem;
+      border: 1px solid transparent;
+    }
+
+    .score.good {
+      background: #e7f5ef;
+      color: #17694f;
+      border-color: #c4e4d8;
+    }
+
+    .score.mid {
+      background: #fff4e5;
+      color: #8c5b17;
+      border-color: #ecd7ad;
+    }
+
+    .score.low {
+      background: #faeaea;
+      color: #8c3434;
+      border-color: #eac3c3;
+    }
+
+    .notes-box {
+      width: 100%;
+      min-height: 110px;
+      resize: vertical;
+      border: 1px solid var(--line-strong);
+      border-radius: 10px;
+      padding: 10px;
+      font: inherit;
+      color: var(--text);
+      background: #fff;
+    }
+
+    .notes-box:focus {
+      outline: 2px solid rgba(36, 87, 167, 0.20);
+      border-color: #9db4d9;
+    }
+
+    .hidden-row {
+      display: none;
+    }
+
+    .foot {
+      margin-top: 12px;
+      color: var(--muted);
+      font-size: 0.84rem;
+    }
+
+    @media (max-width: 900px) {
+      .shell {
+        padding: 12px;
+      }
+
+      .controls {
+        align-items: flex-start;
+      }
+
+      .table-wrap {
+        max-height: none;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="shell">
+    <section class="hero">
+      <h1>Family SUV Comparison Grid</h1>
+      <p class="sub">
+        Side-by-side comparison with the models as columns and the decision criteria as rows.
+        This layout is meant to be easier to scan across when you want to compare specific practical questions quickly.
+      </p>
+      <div class="chips">
+        <span class="chip">Transposed layout for readability</span>
+        <span class="chip">2015 Ram 1500 baseline where useful</span>
+        <span class="chip">Notes editable per model</span>
+        <span class="chip">Standalone local HTML</span>
+      </div>
+    </section>
+
+    <section class="controls">
+      <div class="controls-left">
+        <input id="specSearch" type="text" placeholder="Filter rows by spec name, like length, cargo, road noise, warranty" />
+        <button id="resetFilter">Reset Filter</button>
+        <button id="clearNotes">Clear Saved Notes</button>
+      </div>
+      <div class="controls-right" id="statusText"></div>
+    </section>
+
+    <section class="order-panel">
+      <div class="order-title">Column Order</div>
+      <div class="order-sub">
+        Drag models into the order you want. The layout is saved in your browser on this machine.
+      </div>
+      <div class="order-list" id="orderList"></div>
+    </section>
+
+    <section class="table-shell">
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr id="headerRow">
+              <th class="sticky-spec">Comparison Spec</th>
+            </tr>
+          </thead>
+          <tbody id="comparisonBody"></tbody>
+        </table>
+      </div>
+    </section>
+
+    <p class="foot">
+      Your notes save in browser-local storage on this machine. Some values are still working draft inputs to refine from Car Confections and OEM spec sheets.
+    </p>
+  </div>
+
+  <script>
+    const models = [
+      {
+        id: "grand-highlander",
+        brand: "Toyota",
+        model: "Grand Highlander",
+        subtitle: "2025 | 3rd row",
+        priceRange: "$44k-$59k",
+        overallLength: "201.4 in",
+        overallLengthDelta: "-27.6 in vs Ram",
+        width: "78.3 in",
+        widthDelta: "-1.1 in vs Ram",
+        turningRadius: "19.0 ft",
+        turningRadiusDelta: "-20.8 ft vs Ram",
+        frontHeadroom: "41.5 in",
+        frontHeadroomDelta: "+0.5 in vs Ram",
+        secondHeadroom: "40.2 in",
+        secondHeadroomDelta: "+0.3 in vs Ram",
+        frontLegroom: "41.7 in",
+        frontLegroomDelta: "+0.7 in vs Ram",
+        secondLegroom: "39.5 in",
+        secondLegroomDelta: "-0.8 in vs Ram",
+        cargoThirdUp: "20.6 cu ft",
+        cargoThirdDown: "57.9 cu ft",
+        rearOpening: "Wide, square opening",
+        loadHeight: "Low lift-over; exact 2026 inch figure not verified yet",
+        secondRowSeats: "Manual slide/recline family setup",
+        physicalButtons: "Good mix of buttons + screen",
+        powerThirdRow: "Usually manual; power on some higher trims",
+        powerAdjustment: "Moderate",
+        startStop: "Gas: likely auto stop/start with disable button; Hybrid/Hybrid MAX: engine cycling is built in",
+        roadNoise: "Quiet",
+        roadNoiseScore: 4,
+        fuelEconomy: "27 mpg hwy",
+        fuelCapacity: "17.8 gal",
+        range: "~480 mi",
+        resale: 4,
+        reliability: 4,
+        warranty: "5y/60k powertrain",
+        hybridWarranty: "Gas model: N/A; Hybrid/Hybrid MAX: HV battery 10y/150k, hybrid components 8y/100k",
+        insurance: 3,
+        insuranceCompare: "Similar to 2015 Ram",
+        snow: 4,
+        watchout: "Choose powertrain carefully: standard Hybrid for mpg, Hybrid MAX for power/towing but lower efficiency and higher trim cost"
+      },
+      {
+        id: "land-cruiser",
+        brand: "Toyota",
+        model: "Land Cruiser",
+        subtitle: "2025 | No 3rd row",
+        priceRange: "$57k-$76k",
+        overallLength: "193.8 in",
+        overallLengthDelta: "-35.2 in vs Ram",
+        width: "78.0 in",
+        widthDelta: "-1.4 in vs Ram",
+        turningRadius: "19.7 ft",
+        turningRadiusDelta: "-20.1 ft vs Ram",
+        frontHeadroom: "40.1 in",
+        frontHeadroomDelta: "-0.9 in vs Ram",
+        secondHeadroom: "39.3 in",
+        secondHeadroomDelta: "-0.6 in vs Ram",
+        frontLegroom: "43.0 in",
+        frontLegroomDelta: "+2.0 in vs Ram",
+        secondLegroom: "36.7 in",
+        secondLegroomDelta: "-3.6 in vs Ram",
+        cargoThirdUp: "—",
+        cargoThirdDown: "46.2 cu ft",
+        rearOpening: "Useful but not max-space focused",
+        loadHeight: "35.6 in",
+        secondRowSeats: "Manual adjustments; adequate but not space-leading",
+        physicalButtons: "Good physical-control retention",
+        powerThirdRow: "No third row",
+        powerAdjustment: "Moderate",
+        startStop: "Hybrid engine stop/start is built in; not a simple off-button setup",
+        roadNoise: "Moderate",
+        roadNoiseScore: 3,
+        fuelEconomy: "25 mpg hwy",
+        fuelCapacity: "17.9 gal",
+        range: "~448 mi",
+        resale: 5,
+        reliability: 4,
+        warranty: "5y/60k powertrain",
+        hybridWarranty: "HV battery 10y/150k; hybrid components 8y/100k",
+        insurance: 4,
+        insuranceCompare: "Likely more than 2015 Ram",
+        snow: 5,
+        watchout: "Pricey for no 3rd row and less family-space efficiency"
+      },
+      {
+        id: "sequoia",
+        brand: "Toyota",
+        model: "Sequoia",
+        subtitle: "2025 | 3rd row",
+        priceRange: "$63k-$84k",
+        overallLength: "208.1 in",
+        overallLengthDelta: "-20.9 in vs Ram",
+        width: "79.8 in",
+        widthDelta: "+0.4 in vs Ram",
+        turningRadius: "20.5 ft",
+        turningRadiusDelta: "-19.3 ft vs Ram",
+        frontHeadroom: "39.2 in",
+        frontHeadroomDelta: "-1.8 in vs Ram",
+        secondHeadroom: "38.4 in",
+        secondHeadroomDelta: "-1.5 in vs Ram",
+        frontLegroom: "41.2 in",
+        frontLegroomDelta: "+0.2 in vs Ram",
+        secondLegroom: "39.2 in",
+        secondLegroomDelta: "-1.1 in vs Ram",
+        cargoThirdUp: "22.3 cu ft",
+        cargoThirdDown: "49.0 cu ft",
+        rearOpening: "Large opening, higher lift-over",
+        loadHeight: "33.0 in",
+        secondRowSeats: "Manual slide/recline; roomy but truck-based",
+        physicalButtons: "Strong button access",
+        powerThirdRow: "Often power on higher trims",
+        powerAdjustment: "Moderate",
+        startStop: "Hybrid engine stop/start is built in; not a simple off-button setup",
+        roadNoise: "Moderate",
+        roadNoiseScore: 3,
+        fuelEconomy: "22 mpg hwy",
+        fuelCapacity: "22.5 gal",
+        range: "~495 mi",
+        resale: 4,
+        reliability: 4,
+        warranty: "5y/60k powertrain",
+        hybridWarranty: "HV battery 10y/150k; hybrid components 8y/100k",
+        insurance: 4,
+        insuranceCompare: "Likely more than 2015 Ram",
+        snow: 4,
+        watchout: "Big size and high load floor may wear on daily use"
+      },
+      {
+        id: "cx90",
+        brand: "Mazda",
+        model: "CX-90",
+        subtitle: "2025 | 3rd row",
+        priceRange: "$39k-$58k",
+        overallLength: "201.6 in",
+        overallLengthDelta: "-27.4 in vs Ram",
+        width: "77.6 in",
+        widthDelta: "-1.8 in vs Ram",
+        turningRadius: "19.4 ft",
+        turningRadiusDelta: "-20.4 ft vs Ram",
+        frontHeadroom: "39.7 in",
+        frontHeadroomDelta: "-1.3 in vs Ram",
+        secondHeadroom: "39.3 in",
+        secondHeadroomDelta: "-0.6 in vs Ram",
+        frontLegroom: "41.7 in",
+        frontLegroomDelta: "+0.7 in vs Ram",
+        secondLegroom: "39.4 in",
+        secondLegroomDelta: "-0.9 in vs Ram",
+        cargoThirdUp: "15.9 cu ft",
+        cargoThirdDown: "40.0 cu ft",
+        rearOpening: "Decent, not class-leading",
+        loadHeight: "31.0 in",
+        secondRowSeats: "Manual slide/recline; premium-feeling layout",
+        physicalButtons: "Good physical controls and rotary logic",
+        powerThirdRow: "No",
+        powerAdjustment: "Moderate",
+        startStop: "Powertrain-dependent; electrified behavior rather than a pure no-start-stop setup",
+        roadNoise: "Quiet",
+        roadNoiseScore: 4,
+        fuelEconomy: "28 mpg hwy",
+        fuelCapacity: "19.6 gal",
+        range: "~549 mi",
+        resale: 3,
+        reliability: 3,
+        warranty: "5y/60k powertrain",
+        hybridWarranty: "PHEV only: HV battery 8y/100k; battery capacity warranty 8y/100k",
+        insurance: 3,
+        insuranceCompare: "Similar to 2015 Ram",
+        snow: 4,
+        watchout: "Too many trim/package combinations"
+      },
+      {
+        id: "gx550",
+        brand: "Lexus",
+        model: "GX 550",
+        subtitle: "2025 | 3rd row varies",
+        priceRange: "$65k-$82k",
+        overallLength: "197.0 in",
+        overallLengthDelta: "-32.0 in vs Ram",
+        width: "78.3 in",
+        widthDelta: "-1.1 in vs Ram",
+        turningRadius: "20.3 ft",
+        turningRadiusDelta: "-19.5 ft vs Ram",
+        frontHeadroom: "39.3 in",
+        frontHeadroomDelta: "-1.7 in vs Ram",
+        secondHeadroom: "38.1 in",
+        secondHeadroomDelta: "-1.8 in vs Ram",
+        frontLegroom: "41.2 in",
+        frontLegroomDelta: "+0.2 in vs Ram",
+        secondLegroom: "36.7 in",
+        secondLegroomDelta: "-3.6 in vs Ram",
+        cargoThirdUp: "10.3 cu ft",
+        cargoThirdDown: "40.2 cu ft",
+        rearOpening: "Useful but not max-space leader",
+        loadHeight: "Higher lift-over; exact current-gen inch figure not verified yet",
+        secondRowSeats: "Comfortable, but less roomy than crossover leaders",
+        physicalButtons: "Good mix, still some screen reliance",
+        powerThirdRow: "Often yes if equipped",
+        powerAdjustment: "Higher",
+        startStop: "Likely conventional auto stop/start; verify if disable resets each drive",
+        roadNoise: "Quiet",
+        roadNoiseScore: 4,
+        fuelEconomy: "21 mpg hwy",
+        fuelCapacity: "21.1 gal",
+        range: "~443 mi",
+        resale: 5,
+        reliability: 4,
+        warranty: "6y/70k powertrain",
+        hybridWarranty: "N/A",
+        insurance: 5,
+        insuranceCompare: "Clearly more than 2015 Ram",
+        snow: 5,
+        watchout: "Luxury price and complexity penalty"
+      },
+      {
+        id: "bronco4",
+        brand: "Ford",
+        model: "Bronco 4-Door",
+        subtitle: "2025 | No 3rd row",
+        priceRange: "$39.5k-$69k+",
+        overallLength: "189.4 in",
+        overallLengthDelta: "-39.6 in vs Ram",
+        width: "75.9 in",
+        widthDelta: "-3.5 in vs Ram",
+        turningRadius: "19.1 ft",
+        turningRadiusDelta: "-20.7 ft vs Ram",
+        frontHeadroom: "40.8 in",
+        frontHeadroomDelta: "-0.2 in vs Ram",
+        secondHeadroom: "40.1 in",
+        secondHeadroomDelta: "+0.2 in vs Ram",
+        frontLegroom: "43.1 in",
+        frontLegroomDelta: "+2.1 in vs Ram",
+        secondLegroom: "36.3 in",
+        secondLegroomDelta: "-4.0 in vs Ram",
+        cargoThirdUp: "—",
+        cargoThirdDown: "35.6 cu ft",
+        rearOpening: "Tall and useful, not family-maximized",
+        loadHeight: "31.0 in",
+        secondRowSeats: "Manual fold setup; less family-focused",
+        physicalButtons: "Good rugged-use controls",
+        powerThirdRow: "No third row",
+        powerAdjustment: "Low to moderate",
+        startStop: "Auto stop/start present; usually button to disable",
+        roadNoise: "Noisier",
+        roadNoiseScore: 2,
+        fuelEconomy: "21 mpg hwy",
+        fuelCapacity: "20.8 gal",
+        range: "~437 mi",
+        resale: 4,
+        reliability: 3,
+        warranty: "5y/60k powertrain",
+        hybridWarranty: "N/A",
+        insurance: 4,
+        insuranceCompare: "Likely more than 2015 Ram",
+        snow: 5,
+        watchout: "Fun choice, weaker pure family practicality"
+      }
+    ];
+
+    const specs = [
+      { key: "priceRange", label: "Price Range", group: "Basics" },
+      { key: "overallLength", label: "Overall Length", group: "Size / Ram Baseline", deltaKey: "overallLengthDelta", deltaPreference: "lowerBetter" },
+      { key: "width", label: "Width", group: "Size / Ram Baseline", deltaKey: "widthDelta", deltaPreference: "lowerBetter" },
+      { key: "turningRadius", label: "Turning Radius", group: "Size / Ram Baseline", deltaKey: "turningRadiusDelta", deltaPreference: "lowerBetter" },
+      { key: "frontHeadroom", label: "Front Headroom", group: "Interior Specs & Comfort", deltaKey: "frontHeadroomDelta", deltaPreference: "higherBetter" },
+      { key: "secondHeadroom", label: "2nd Row Headroom", group: "Interior Specs & Comfort", deltaKey: "secondHeadroomDelta", deltaPreference: "higherBetter" },
+      { key: "frontLegroom", label: "Front Legroom", group: "Interior Specs & Comfort", deltaKey: "frontLegroomDelta", deltaPreference: "higherBetter" },
+      { key: "secondLegroom", label: "2nd Row Legroom", group: "Interior Specs & Comfort", deltaKey: "secondLegroomDelta", deltaPreference: "higherBetter" },
+      { key: "secondRowSeats", label: "2nd Row Seats / Slide-Recline", group: "Interior Specs & Comfort" },
+      { key: "cargoThirdUp", label: "Cargo With 3rd Row Up", group: "Cargo / Utility" },
+      { key: "cargoThirdDown", label: "Cargo With 3rd Row Down", group: "Cargo / Utility" },
+      { key: "rearOpening", label: "Rear Opening Size / Shape", group: "Cargo / Utility" },
+      { key: "loadHeight", label: "Load Height / Dog Jump-In", group: "Cargo / Utility" },
+      { key: "physicalButtons", label: "Physical Buttons / Center Console", group: "Controls / Daily Use" },
+      { key: "powerThirdRow", label: "Power 3rd Row", group: "Controls / Daily Use" },
+      { key: "powerAdjustment", label: "Power Adjustment Complexity", group: "Controls / Daily Use" },
+      { key: "startStop", label: "Automatic Shutoff / Start-Stop", group: "Controls / Daily Use" },
+      { key: "roadNoise", label: "Road Noise", group: "Driving", scoreKey: "roadNoiseScore" },
+      { key: "fuelEconomy", label: "Fuel Economy", group: "Fuel / Ownership" },
+      { key: "fuelCapacity", label: "Fuel Capacity", group: "Fuel / Ownership" },
+      { key: "range", label: "Estimated Highway Range", group: "Fuel / Ownership" },
+      { key: "resale", label: "Resale", group: "Financial / Ownership", numericScore: true },
+      { key: "reliability", label: "Reliability", group: "Financial / Ownership", numericScore: true },
+      { key: "warranty", label: "Warranty", group: "Financial / Ownership" },
+      { key: "hybridWarranty", label: "Hybrid / HV Warranty", group: "Financial / Ownership" },
+      { key: "insurance", label: "Insurance Cost Risk (higher = more $)", group: "Financial / Ownership", numericScore: true, numericPreference: "lowerBetter", scoreLabels: ["Lower $", "Low-mid $", "Mid $", "Mid-high $", "Higher $"], deltaKey: "insuranceCompare" },
+      { key: "snow", label: "Snow Confidence", group: "Driving", numericScore: true },
+      { key: "watchout", label: "Watchout", group: "Quick Read" },
+      { key: "notes", label: "Your Notes", group: "Quick Read", isNotes: true }
+    ];
+
+    const MODEL_ORDER_KEY = "suv-grid-model-order";
+    const headerRow = document.getElementById("headerRow");
+    const comparisonBody = document.getElementById("comparisonBody");
+    const specSearch = document.getElementById("specSearch");
+    const statusText = document.getElementById("statusText");
+    const orderList = document.getElementById("orderList");
+
+    function getOrderedModels() {
+      const saved = localStorage.getItem(MODEL_ORDER_KEY);
+      if (!saved) return [...models];
+
+      try {
+        const ids = JSON.parse(saved);
+        const mapped = ids
+          .map((id) => models.find((model) => model.id === id))
+          .filter(Boolean);
+        const missing = models.filter((model) => !ids.includes(model.id));
+        return [...mapped, ...missing];
+      } catch {
+        return [...models];
+      }
+    }
+
+    function saveModelOrder(orderedModels) {
+      localStorage.setItem(MODEL_ORDER_KEY, JSON.stringify(orderedModels.map((model) => model.id)));
+    }
+
+    function scoreClass(value, preference = "higherBetter") {
+      if (preference === "lowerBetter") {
+        if (value <= 2) return "good";
+        if (value === 3) return "mid";
+        return "low";
+      }
+      if (value >= 4) return "good";
+      if (value >= 3) return "mid";
+      return "low";
+    }
+
+    function deltaClass(text, preference = "lowerBetter") {
+      if (!text) return "";
+      const isNegative = text.trim().startsWith("-");
+      if (preference === "higherBetter") {
+        return isNegative ? "warn" : "good";
+      }
+      return isNegative ? "good" : "warn";
+    }
+
+    function textToneClass(value, type) {
+      const normalized = String(value).toLowerCase();
+
+      if (type === "powerThirdRow") {
+        if (normalized.includes("no third row") || normalized === "no") return "good";
+        if (normalized.includes("manual")) return "good";
+        if (normalized.includes("power") || normalized.includes("trim-dependent") || normalized.includes("often")) return "warn";
+      }
+
+      if (type === "powerAdjustment") {
+        if (normalized.includes("low")) return "good";
+        if (normalized.includes("higher")) return "warn";
+      }
+
+      if (type === "startStop") {
+        if (normalized.includes("auto stop/start present") || normalized.includes("likely auto stop/start") || normalized.includes("hybrid engine stop/start") || normalized.includes("engine cycling is built in") || normalized.includes("electrified behavior") || normalized.includes("conventional auto stop/start")) return "warn";
+      }
+
+      if (type === "loadHeight") {
+        if (normalized.includes("31.0") || normalized.includes("low lift-over") || normalized.includes("low ")) return "good";
+        if (normalized.includes("35.6") || normalized.includes("33.0") || normalized.includes("higher") || normalized.includes("tall")) return "warn";
+      }
+
+      if (type === "insuranceCompare") {
+        if (normalized.includes("similar")) return "";
+        if (normalized.includes("more")) return "warn";
+        if (normalized.includes("less")) return "good";
+      }
+
+      return "";
+    }
+
+    function getNote(id) {
+      return localStorage.getItem(`suv-grid-note-${id}`) || "";
+    }
+
+    function setNote(id, value) {
+      localStorage.setItem(`suv-grid-note-${id}`, value);
+    }
+
+    function renderOrderControls() {
+      const orderedModels = getOrderedModels();
+      orderList.innerHTML = orderedModels.map((model, index) => `
+        <div class="order-card" draggable="true" data-model-id="${model.id}">
+          <div class="order-index">${index + 1}</div>
+          <div class="order-name">${model.model}</div>
+          <div class="order-hint">Drag</div>
+        </div>
+      `).join("");
+
+      let draggedId = null;
+
+      orderList.querySelectorAll(".order-card").forEach((card) => {
+        card.addEventListener("dragstart", () => {
+          draggedId = card.dataset.modelId;
+          card.classList.add("dragging");
+        });
+
+        card.addEventListener("dragend", () => {
+          card.classList.remove("dragging");
+          orderList.querySelectorAll(".order-card").forEach((item) => item.classList.remove("over"));
+        });
+
+        card.addEventListener("dragover", (event) => {
+          event.preventDefault();
+          if (card.dataset.modelId !== draggedId) {
+            card.classList.add("over");
+          }
+        });
+
+        card.addEventListener("dragleave", () => {
+          card.classList.remove("over");
+        });
+
+        card.addEventListener("drop", (event) => {
+          event.preventDefault();
+          card.classList.remove("over");
+
+          const targetId = card.dataset.modelId;
+          if (!draggedId || draggedId === targetId) return;
+
+          const reordered = getOrderedModels();
+          const fromIndex = reordered.findIndex((model) => model.id === draggedId);
+          const toIndex = reordered.findIndex((model) => model.id === targetId);
+          if (fromIndex === -1 || toIndex === -1) return;
+
+          const [moved] = reordered.splice(fromIndex, 1);
+          reordered.splice(toIndex, 0, moved);
+          saveModelOrder(reordered);
+          renderAll();
+        });
+      });
+    }
+
+    function renderHeader() {
+      const orderedModels = getOrderedModels();
+      headerRow.innerHTML = '<th class="sticky-spec">Comparison Spec</th>' + orderedModels.map((model) => `
+        <th>
+          <div class="model-head">${model.model}</div>
+          <div class="model-sub">${model.brand}</div>
+          <div class="model-sub">${model.subtitle}</div>
+          <span class="tag">${model.priceRange}</span>
+        </th>
+      `).join("");
+    }
+
+    function renderBody() {
+      const orderedModels = getOrderedModels();
+      const query = specSearch.value.trim().toLowerCase();
+      const visibleSpecs = specs.filter((spec) => {
+        if (!query) return true;
+        const combined = `${spec.label} ${spec.group}`.toLowerCase();
+        return combined.includes(query);
+      });
+
+      statusText.textContent = `${visibleSpecs.length} comparison rows shown`;
+      let lastGroup = "";
+      comparisonBody.innerHTML = visibleSpecs.map((spec) => {
+        const sectionRow = spec.group !== lastGroup
+          ? `
+            <tr class="section-row">
+              <th class="section-cell sticky-spec">${spec.group}</th>
+              ${orderedModels.map(() => '<td class="section-fill"></td>').join("")}
+            </tr>
+          `
+          : "";
+        lastGroup = spec.group;
+
+        return `
+          ${sectionRow}
+          <tr>
+            <th class="sticky-spec">
+              <div class="spec-label">${spec.label}</div>
+              <div class="spec-group">${spec.group}</div>
+            </th>
+            ${orderedModels.map((model) => renderCell(spec, model)).join("")}
+          </tr>
+        `;
+      }).join("");
+
+      document.querySelectorAll(".notes-box").forEach((box) => {
+        box.addEventListener("input", (event) => {
+          setNote(event.target.dataset.noteId, event.target.value);
+        });
+      });
+    }
+
+    function renderCell(spec, model) {
+      if (spec.isNotes) {
+        return `
+          <td>
+            <textarea class="notes-box" data-note-id="${model.id}" placeholder="Add notes for ${model.model}...">${getNote(model.id)}</textarea>
+          </td>
+        `;
+      }
+
+      if (spec.numericScore) {
+        const value = model[spec.key];
+        const scoreLabel = spec.scoreLabels ? spec.scoreLabels[value - 1] : "";
+        const compareLabel = spec.deltaKey ? model[spec.deltaKey] : "";
+        const preference = spec.numericPreference || "higherBetter";
+        return `
+          <td>
+            <span class="score ${scoreClass(value, preference)}">${value}/5</span>
+            ${scoreLabel ? `<div class="delta">${scoreLabel}</div>` : ""}
+            ${compareLabel ? `<div class="delta ${textToneClass(compareLabel, "insuranceCompare")}">${compareLabel}</div>` : ""}
+          </td>
+        `;
+      }
+
+      if (spec.scoreKey) {
+        return `
+          <td>
+            <span class="metric">${model[spec.key]}</span>
+            <span class="score ${scoreClass(model[spec.scoreKey])}">${model[spec.scoreKey]}/5</span>
+          </td>
+        `;
+      }
+
+      if (spec.deltaKey) {
+        const delta = model[spec.deltaKey];
+        return `
+          <td>
+            <span class="metric">${model[spec.key]}</span>
+            <span class="delta ${deltaClass(delta, spec.deltaPreference || "lowerBetter")}">${delta}</span>
+          </td>
+        `;
+      }
+
+      const tone = textToneClass(model[spec.key], spec.key);
+      return `<td><span class="${tone ? `delta ${tone}` : ""}">${model[spec.key]}</span></td>`;
+    }
+
+    document.getElementById("resetFilter").addEventListener("click", () => {
+      specSearch.value = "";
+      renderBody();
+    });
+
+    document.getElementById("clearNotes").addEventListener("click", () => {
+      if (!window.confirm("Clear all saved notes for this comparison page?")) return;
+      models.forEach((model) => localStorage.removeItem(`suv-grid-note-${model.id}`));
+      renderBody();
+    });
+
+    specSearch.addEventListener("input", renderBody);
+
+    function renderAll() {
+      renderOrderControls();
+      renderHeader();
+      renderBody();
+    }
+
+    renderAll();
+  </script>
+</body>
+</html>
